@@ -2,563 +2,89 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Rank Overlay</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Overlay MLBB</title>
+<meta name="claude:search" content="Editor overlay live streaming Mobile Legends memanjang bergaya ungu dan hitam. Teks VIP, harga request, menang dan kalah bisa diketik sendiri, lalu dibuat link untuk aplikasi streaming.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; background: transparent; overflow: hidden; }
-  #wrap { display: inline-block; padding: 10px; }
-  .card {
-    position: relative; overflow: hidden;
-    display: flex; align-items: center; gap: 34px;
-    width: 780px; box-sizing: border-box;
-    padding: 34px 40px;
-    background: #000;
-    border: 7px solid #fff;
-    border-radius: 38px;
-    font-family: 'Montserrat', Arial, sans-serif;
-    color: #fff;
-    animation: cardIn .6s cubic-bezier(.2,.7,.3,1.1) both;
-  }
-  @keyframes cardIn {
-    from { opacity: 0; transform: translateY(16px) scale(.97); }
-    to { opacity: 1; transform: none; }
-  }
-  .emblem { width: 205px; height: 215px; flex: none; display: flex; align-items: center; justify-content: center; }
-  .emblem img {
-    max-width: 100%; max-height: 100%; display: block;
-    filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(245,198,69,.35));
-    animation: emblemIn .45s ease-out both, floaty 4s ease-in-out .45s infinite;
-  }
-  @keyframes emblemIn {
-    from { opacity: 0; transform: scale(.8) rotate(-6deg); }
-    to { opacity: 1; transform: scale(1) rotate(0); }
-  }
-  @keyframes floaty {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
-  .info { flex: 1; min-width: 0; }
-  .rank {
-    font-size: 33px; font-weight: 800; line-height: 1.1; letter-spacing: .2px;
-    background: linear-gradient(100deg, #f5c645 0%, #fff6cc 25%, #f5c645 50%, #b98617 75%, #f5c645 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 2px 0 rgba(0,0,0,.35));
-    white-space: nowrap;
-    animation: shine 4s linear infinite;
-    transform-origin: left center;
-  }
-  @keyframes shine {
-    from { background-position: 200% center; }
-    to { background-position: -200% center; }
-  }
-  .stars { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; }
-  .star { width: 54px; height: 54px; flex: none; align-self: center; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
-  .cur { font-size: 84px; font-weight: 900; line-height: 1; letter-spacing: -1px; display: inline-block; transform-origin: left center; }
-  .max { font-size: 30px; font-weight: 700; color: #cfc8b8; letter-spacing: .5px; margin-left: 2px; }
-  .bar { margin-top: 10px; width: 100%; height: 18px; box-sizing: border-box; border: 1.5px solid #7a6a3a; border-radius: 99px; padding: 2px; background: #0d0c09; }
-  .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #d9a521, #ffe07a); transition: width .4s ease; }
-  .wl { display: flex; align-items: center; margin-top: 16px; white-space: nowrap; }
-  .wl b { font-size: 22px; font-weight: 800; color: #f2cf4a; letter-spacing: .5px; }
-  .wl span.num { font-size: 36px; font-weight: 900; margin-left: 8px; line-height: 1; display: inline-block; transform-origin: left center; }
-  .div { width: 3px; height: 32px; background: #8f8f8f; margin: 0 13px; border-radius: 2px; }
-  .wrwrap { display: none; align-items: center; }
-  .wrwrap.show { display: flex; }
-  .target { display: none; align-items: center; gap: 10px; margin-top: 12px; white-space: nowrap; }
-  .target.show { display: flex; }
-  .target .t-label { font-size: 12px; font-weight: 800; color: #8f8f8f; letter-spacing: 1.2px; }
-  .target .t-name { font-size: 16px; font-weight: 800; color: #ffe58a; }
-  .target .t-bar { width: 110px; height: 7px; background: #262626; border-radius: 99px; overflow: hidden; flex: none; }
-  .target .t-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b98617, #ffe58a); border-radius: 99px; transition: width .4s ease; }
-  .target .t-rem { font-size: 14px; font-weight: 800; color: #cfd6df; }
-  .target .t-rem.done { color: #7ee08a; }
-
-  @keyframes bump {
-    0% { transform: scale(1); }
-    35% { transform: scale(1.22); color: #ffe680; }
-    100% { transform: scale(1); }
-  }
-  @keyframes starPop {
-    0% { transform: rotate(-16deg) scale(.8); }
-    55% { transform: rotate(10deg) scale(1.22); }
-    100% { transform: rotate(0) scale(1); }
-  }
-  @keyframes rankFlash {
-    0% { transform: scale(1.06); filter: drop-shadow(0 0 10px rgba(255,220,120,.9)); }
-    100% { transform: scale(1); filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
-  }
-  .bump { animation: bump .5s cubic-bezier(.2,.7,.3,1.4); }
-  .star.pop { animation: starPop .55s cubic-bezier(.2,.7,.3,1.4); }
-  .rank.flash { animation: rankFlash .55s ease-out, shine 4s linear infinite; }
-
-  /* ===== FX layer ===== */
-  .fx { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 20; pointer-events: none; }
-  .fx.show { display: flex; }
-
-  /* Rank-up presentation ala MLBB */
-  .rankup {
-    position: absolute; inset: 0;
-    background: radial-gradient(circle at 50% 44%, rgba(46,34,0,.94) 0%, rgba(0,0,0,.97) 70%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    animation: ruBg 2.5s ease both;
-  }
-  @keyframes ruBg { 0% { opacity: 0; } 8% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
-  .rays {
-    position: absolute; left: 50%; top: 43%; width: 900px; height: 900px;
-    background: repeating-conic-gradient(from 0deg, rgba(255,214,80,.65) 0deg 5deg, transparent 5deg 20deg);
-    -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.5) 35%, transparent 62%);
-    mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.5) 35%, transparent 62%);
-    transform: translate(-50%, -50%) rotate(0deg);
-    animation: spin 7s linear infinite, raysFade 2.5s ease both;
-  }
-  @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-  @keyframes raysFade { 0% { opacity: 0; } 15% { opacity: .9; } 80% { opacity: .9; } 100% { opacity: 0; } }
-  .ring {
-    position: absolute; left: 50%; top: 43%; width: 170px; height: 170px;
-    border-radius: 50%; border: 4px solid rgba(255,220,100,.95);
-    transform: translate(-50%, -50%) scale(.3); opacity: 0;
-    animation: ringExpand 1.15s ease-out .1s both;
-  }
-  .ring.r2 { animation-delay: .37s; }
-  @keyframes ringExpand {
-    0% { opacity: .95; transform: translate(-50%, -50%) scale(.35); }
-    100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); }
-  }
-  .ru-emblem {
-    width: 140px; height: 140px; object-fit: contain; position: relative;
-    filter: drop-shadow(0 0 34px rgba(255,215,80,.95)) drop-shadow(0 8px 12px rgba(0,0,0,.7));
-    animation: ruEmblem 1.15s cubic-bezier(.2,.8,.25,1.12) both;
-  }
-  @keyframes ruEmblem {
-    0% { opacity: 0; transform: scale(.1) rotate(-30deg); }
-    50% { opacity: 1; transform: scale(1.22) rotate(5deg); }
-    72% { transform: scale(.93) rotate(-1deg); }
-    100% { opacity: 1; transform: scale(1) rotate(0); }
-  }
-  .ru-kicker {
-    position: relative; margin-top: 0;
-    font-size: 30px; font-weight: 900; font-style: italic; letter-spacing: 8px; padding-left: 8px;
-    background: linear-gradient(180deg, #fff7c9 0%, #ffd84d 50%, #b07a10 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 12px rgba(255,210,70,.8));
-    animation: ruText .5s ease-out .42s both;
-  }
-  .ru-name {
-    position: relative; font-size: 22px; font-weight: 800; color: #fff; letter-spacing: 1px;
-    text-shadow: 0 0 14px rgba(255,215,80,.6);
-    animation: ruText .5s ease-out .6s both;
-  }
-  .ru-bonus {
-    position: relative; margin-top: 0; font-size: 17px; font-weight: 900; color: #ffd84d; letter-spacing: 2px;
-    animation: ruText .4s ease-out .74s both;
-  }
-  @keyframes ruText {
-    0% { opacity: 0; transform: translateY(16px) scale(.75); }
-    100% { opacity: 1; transform: none; }
-  }
-  .spark {
-    position: absolute; left: 50%; top: 43%; color: #ffe680; opacity: 0;
-    text-shadow: 0 0 10px rgba(255,215,80,.9);
-    animation: spark .9s ease-out both;
-  }
-  @keyframes spark {
-    0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0deg); }
-    25% { opacity: 1; }
-    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(150deg); }
-  }
-
-  /* Toast kecil: division up / double star / protected */
-  .toast {
-    position: absolute; left: 50%; top: 50%;
-    padding: 12px 26px; border-radius: 16px;
-    background: rgba(0,0,0,.92);
-    border: 3px solid #f2cf4a; color: #ffe680;
-    font-weight: 900; font-size: 26px; letter-spacing: 1px; white-space: nowrap;
-    box-shadow: 0 0 30px rgba(245,198,69,.55);
-    animation: toastIn 1.65s ease both;
-  }
-  @keyframes toastIn {
-    0% { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
-    14% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
-    24% { transform: translate(-50%, -50%) scale(1); }
-    78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -58%) scale(1); }
-  }
-  .toast.plus { border-color: #ffd84d; font-size: 34px; letter-spacing: 2px; }
-  .toast.prot { border-color: #7fd4ff; color: #bfeaff; box-shadow: 0 0 30px rgba(127,212,255,.55); }
+:root{color-scheme:light dark;--page:#eef0f4;--tx:#141826;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#080a0f;--tx:#e8ebf2}}
+:root[data-theme=dark]{--page:#080a0f;--tx:#e8ebf2}
+body{margin:0;padding:16px;background:var(--page);color:var(--tx);font:700 17px 'Chakra Petch','Arial Narrow',sans-serif}
+body.live{padding:0;background:transparent;overflow:hidden}
+.live .ov{width:100%}
+.ov{display:grid;grid-template-columns:1fr 1.2fr .9fr;width:460px;max-width:100%;color:#fff;background:var(--bg);border:2px solid var(--a);box-shadow:0 0 12px #7a22ccaa,inset 0 0 18px #661bb855;line-height:1.1;box-sizing:border-box;position:relative;overflow:hidden;text-align:center}
+.col{white-space:nowrap;overflow:hidden;padding-bottom:3px}
+.col+.col{border-left:2px solid var(--a)}
+.col i{display:block;font-style:normal;font-size:14px;letter-spacing:2px;background:var(--h);color:var(--ht,#fff);padding:1px 0;margin-bottom:2px}
+.col div{font-size:14px;padding:0 4px;text-shadow:0 0 6px #8c3fe0}
+.col .win,.col .lose{display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:15px}
+.col b{font-size:25px;line-height:1}
+.win{color:#7dffc0}.lose{color:#ff8fb8}
+.ov:after{content:'';position:absolute;top:0;bottom:0;left:-80px;width:50px;background:linear-gradient(90deg,transparent,#fff5,transparent);animation:sh 4s infinite}
+@keyframes sh{40%,100%{left:110%}}
+@media(prefers-reduced-motion:reduce){.ov:after{display:none}}
+.s1{--bg:linear-gradient(0deg,#430d80,#14042b 45%,#000 80%);--a:#7422c9;--h:#7422c9}
+h2{font-size:18px;margin:14px 0 4px}
+.ed{width:460px;max-width:100%;display:grid;gap:8px}
+input,textarea{font:inherit;width:100%;box-sizing:border-box;padding:6px;border-radius:6px;border:1px solid #8891a8;background:transparent;color:inherit}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <div class="card">
-    <div class="emblem" id="emblem"></div>
-    <div class="info">
-      <div class="rank" id="rank"></div>
-      <div class="stars">
-        <svg class="star" id="star" viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset=".5" stop-color="#f6c63e"/><stop offset="1" stop-color="#b07d12"/></linearGradient></defs><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="url(#sg)" stroke="#7a5408" stroke-width=".8" stroke-linejoin="round"/></svg>
-        <div class="cur" id="stars"></div>
-        <div class="max" id="max"></div>
-      </div>
-      <div class="bar"><i id="barFill"></i></div>
-      <div class="wl">
-        <b>WIN</b><span class="num" id="win"></span>
-        <div class="div"></div>
-        <b>LOSE</b><span class="num" id="lose"></span>
-        <div class="wrwrap" id="wrWrap">
-          <div class="div"></div>
-          <b>WR</b><span class="num" id="wr"></span>
-        </div>
-      </div>
-      <div class="target" id="targetRow">
-        <span class="t-label">TARGET</span>
-        <span class="t-name" id="tName"></span>
-        <span class="t-bar" id="tBar"><i id="tFill"></i></span>
-        <span class="t-rem" id="tRem"></span>
-      </div>
-    </div>
-    <div class="fx" id="fx"></div>
-  </div>
-</div>
+<div id="app"></div>
 <script>
-const RANKS = {
-  warrior: 'ranks/warrior.png',
-  elite: 'ranks/elite.png',
-  master: 'ranks/master.png',
-  grandmaster: 'ranks/grandmaster.png',
-  epic: 'ranks/epic.png',
-  legend: 'ranks/legend.png',
-  mythic: 'ranks/mythic.png',
-  mythicalhonor: 'ranks/mythical-honor.png',
-  mythicalglory: 'ranks/mythical-glory.png',
-  mythicalimmortal: 'ranks/mythical-immortal.png'
-};
-
-const DEFAULTS = {
-  emblem: '',
-  rank: 'Warrior',
-  division: 'III',
-  stars: 0,
-  win: 0,
-  lose: 0
-};
-
-const base = { ...DEFAULTS };
-for (const [k, v] of new URLSearchParams(location.search)) {
-  if (k in base) base[k] = (k === 'rank' || k === 'emblem' || k === 'division') ? v : Number(v);
+const q=new URLSearchParams(location.search),app=document.getElementById('app');
+let d={w:'66',l:'49',v:'2K / match\n5K / 3 match\n15K / 10 match',r:'Role 2K\nHero Meta 5K\nOff-Meta 10K',p:'700',id:'',server:'',u:/\.(vercel\.app|github\.io)$/.test(location.hostname)?location.origin+location.pathname:''};
+const live=q.has('s');
+if(!live)try{Object.assign(d,JSON.parse(localStorage.getItem('ov5')||'{}'))}catch(e){}
+for(const k of ['w','l','v','r','p'])if(q.has(k))d[k]=q.get(k);
+function el(tag,cls,text,parent){const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e}
+function card(s,parent){
+  const o=el('div','ov s'+s,'',parent);if(!live)o.style.width=(+d.p||700)+'px';
+  for(const [t,k] of [['VIP','v'],['REQUEST','r']]){const c=el('div','col','',o);el('i','',t,c);for(const line of d[k].split('\n'))el('div','',line,c)}
+  const wl=el('div','col','',o);el('i','','WIN / LOSE',wl);
+  for(const [n,k,c] of [['WIN','w','win'],['LOSE','l','lose']]){const row=el('div',c,n,wl);el('b','',d[k],row)}
 }
-
-const $ = id => document.getElementById(id);
-const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
-
-const TIERS = ['Warrior', 'Elite', 'Master', 'Grandmaster', 'Epic', 'Legend', 'Mythic', 'Mythical Honor', 'Mythical Glory', 'Mythical Immortal'];
-const DIVS = {
-  Warrior: ['III', 'II', 'I'], Elite: ['III', 'II', 'I'], Master: ['IV', 'III', 'II', 'I'],
-  Grandmaster: ['V', 'IV', 'III', 'II', 'I'], Epic: ['V', 'IV', 'III', 'II', 'I'], Legend: ['V', 'IV', 'III', 'II', 'I']
-};
-function ordinal(c) {
-  const ti = TIERS.indexOf(c.rank);
-  if (ti < 0) return -1;
-  if (ti >= 6) return ti * 100;
-  const d = DIVS[c.rank] || [];
-  return ti * 100 + Math.max(0, d.indexOf(c.division));
+const api=(i,z)=>fetch('/api/data?'+new URLSearchParams({id:i,server:z}),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject());
+if(live){
+  document.body.className='live';
+  const P=Math.min(1200,Math.max(460,+q.get('p')||700));
+  app.style.cssText='position:fixed;left:0;top:0;transform-origin:0 0;width:'+P+'px';
+  const fit=()=>{const k=Math.min(innerWidth/P,innerHeight/app.offsetHeight);app.style.transform='translateX('+(innerWidth-P*k)/2+'px) scale('+k+')'};
+  addEventListener('resize',fit);new ResizeObserver(fit).observe(app);
+  const id=q.get('id'),sv=q.get('server');
+  if(id&&sv){d.w=d.l='-'}
+  card(1,app);
+  if(id&&sv){const up=()=>api(id,sv).then(t=>{d.w=String(t.win-(+q.get('dw')||0));d.l=String(t.lose-(+q.get('dl')||0));app.textContent='';card(1,app)}).catch(()=>{}).finally(()=>setTimeout(up,30000));up()}
 }
-function progress(c) {
-  const ti = TIERS.indexOf(c.rank);
-  if (ti < 0) return -1;
-  const stars = Number(c.stars) || 0;
-  if (ti >= 6) return ti * 1000 + stars;
-  const d = DIVS[c.rank] || [];
-  return ti * 1000 + Math.max(0, d.indexOf(c.division)) * 20 + stars;
-}
-
-// Tangga bintang total: Warrior III 0★ = 0, Legend I 5★ = 112, lalu bintang Mythic berlanjut.
-const SPD = { Warrior: 3, Elite: 4, Master: 4, Grandmaster: 5, Epic: 5, Legend: 5 };
-const STAR_BASE = { Warrior: 0, Elite: 9, Master: 21, Grandmaster: 37, Epic: 62, Legend: 87 };
-const MYTHIC_BASE = 112;
-const MYTHIC_AT = { Mythic: 112, 'Mythical Honor': 137, 'Mythical Glory': 162, 'Mythical Immortal': 212 };
-
-function starPoints(c) {
-  const ti = TIERS.indexOf(c.rank);
-  if (ti < 0) return NaN;
-  const stars = Math.max(0, Number(c.stars) || 0);
-  if (ti >= 6) return MYTHIC_BASE + stars;
-  const d = DIVS[c.rank] || [];
-  return STAR_BASE[c.rank] + Math.max(0, d.indexOf(c.division)) * SPD[c.rank] + stars;
-}
-
-function parseTarget(raw) {
-  const s = String(raw || '').trim();
-  if (!s) return null;
-  const rel = s.match(/^\+(\d+)$/);
-  if (rel) {
-    const n = Number(rel[1]);
-    return n > 0 ? { rel: n, label: '+' + n + '\u2605' } : null;
+else{
+  const ed=el('div','ed','',app);
+  for(const [k,label,tag] of [['w','Win','input'],['l','Lose','input'],['v','VIP (satu baris satu harga)','textarea'],['r','Request (satu baris satu harga)','textarea'],['id','Role ID (untuk otomatis)','input'],['server','Server','input'],['p','Panjang overlay (460 - 1200, makin besar makin panjang)','input'],['u','Link web lu (Vercel)','input']]){
+    const lab=el('label','',label,ed),f=el(tag,'','',lab);f.value=d[k];f.rows=3;
+    f.oninput=()=>{d[k]=f.value.trim&&(k==='id'||k==='server')?f.value.replace(/\D/g,''):f.value;if(k==='id'||k==='server')sync();draw()};
   }
-  if (/^\d+$/.test(s)) {
-    const n = Number(s);
-    let label = n + '\u2605';
-    if (n === 25) label = 'Mythical Honor 25\u2605';
-    else if (n === 50) label = 'Mythical Glory 50\u2605';
-    else if (n === 100) label = 'Mythical Immortal 100\u2605';
-    return { point: MYTHIC_BASE + n, label };
+  const st=el('div','','',ed),list=el('div','','',app);
+  let t=null,timer;
+  function sync(){
+    t=null;clearTimeout(timer);st.textContent='';
+    if(!d.id||!d.server)return;
+    st.textContent='Mengambil data akun...';
+    const key=d.id+':'+d.server;
+    timer=setTimeout(()=>api(d.id,d.server).then(x=>{if(key!==d.id+':'+d.server)return;t=x;st.textContent='Tersambung. Total ranked di data: '+x.win+' win, '+x.lose+' lose';draw()}).catch(()=>{st.textContent='Data akun belum bisa diambil';}),800);
   }
-  const key = norm(s);
-  const aliases = {
-    mythichonor: 'Mythical Honor', mythicglory: 'Mythical Glory', mythicimmortal: 'Mythical Immortal',
-    honor: 'Mythical Honor', glory: 'Mythical Glory', immortal: 'Mythical Immortal'
-  };
-  let tier = TIERS.find(t => norm(t) === key);
-  let div = '';
-  if (!tier) {
-    for (const t of TIERS) {
-      for (const d of (DIVS[t] || [])) {
-        if (norm(t + ' ' + d) === key) { tier = t; div = d; }
-      }
-    }
+  function draw(){
+    list.textContent='';
+    
+    [0].forEach(i=>{
+      el('h2','','Preview',list);card(i+1,list);
+      const out=el('input','','',el('div','ed','',list));out.readOnly=true;out.onfocus=()=>out.select();
+      out.value=d.u?d.u.split('?')[0]+'?'+new URLSearchParams(d.id&&d.server?(t?{s:1,id:d.id,server:d.server,dw:t.win-d.w,dl:t.lose-d.l,v:d.v,r:d.r,p:d.p}:{}):{s:1,w:d.w,l:d.l,v:d.v,r:d.r,p:d.p}):'Isi link web lu dulu';
+      if(d.u&&d.id&&d.server&&!t)out.value='Menunggu data akun...';
+    });
+    try{localStorage.setItem('ov5',JSON.stringify(d))}catch(e){}
   }
-  if (!tier && aliases[key]) tier = aliases[key];
-  if (!tier) return null;
-  const ti = TIERS.indexOf(tier);
-  let point;
-  if (ti >= 6) point = MYTHIC_AT[tier];
-  else {
-    const ds = DIVS[tier] || [];
-    point = STAR_BASE[tier] + (div ? Math.max(0, ds.indexOf(div)) : 0) * SPD[tier];
-  }
-  return { point, label: tier + (div ? ' ' + div : '') };
+  sync();draw();
 }
-
-const SHOW_WR = new URLSearchParams(location.search).has('wr');
-if (SHOW_WR) $('wrWrap').classList.add('show');
-
-const MYTHIC_MAX = { Mythic: 25, 'Mythical Honor': 50, 'Mythical Glory': 100, 'Mythical Immortal': 1000 };
-function maxStars(c) {
-  const ti = TIERS.indexOf(c.rank);
-  if (ti < 0) return 0;
-  if (ti < 6) return SPD[c.rank] || 5;
-  return MYTHIC_MAX[c.rank] || 1000;
-}
-
-const TARGET = parseTarget(new URLSearchParams(location.search).get('target') || new URLSearchParams(location.search).get('targetStars') || '');
-let relBase = null;
-let targetDoneShown = false;
-
-function renderTarget(c) {
-  const row = $('targetRow');
-  const cur = starPoints(c);
-  if (!Number.isFinite(cur)) { row.classList.remove('show'); return; }
-  const tp = TARGET.rel != null ? (relBase != null ? relBase + TARGET.rel : cur + TARGET.rel) : TARGET.point;
-  const rem = Math.max(0, tp - cur);
-  let pct;
-  if (TARGET.rel != null) pct = (relBase != null && TARGET.rel > 0) ? ((cur - relBase) / TARGET.rel) * 100 : 0;
-  else pct = tp > 0 ? (cur / tp) * 100 : 100;
-  pct = Math.max(0, Math.min(100, pct));
-  const done = rem <= 0;
-  row.classList.add('show');
-  $('tName').textContent = TARGET.label;
-  $('tBar').style.display = TARGET.rel != null ? 'none' : '';
-  $('tFill').style.width = pct.toFixed(1) + '%';
-  const remEl = $('tRem');
-  remEl.className = 't-rem' + (done ? ' done' : '');
-  remEl.textContent = done ? 'TERCAPAI \u2713' : rem + '\u2605 lagi';
-  if (done && prev && localReady && !targetDoneShown) {
-    targetDoneShown = true;
-    playToast('TARGET TERCAPAI \u00b7 ' + TARGET.label, 'plus');
-  } else if (!done) {
-    targetDoneShown = false;
-  }
-}
-
-let shownEmblem = null;
-let prev = null;
-let lastEventId = null;
-let fxTimer = null;
-let localReady = false;
-
-function pop(el, cls) {
-  el.classList.remove(cls);
-  void el.offsetWidth;
-  el.classList.add(cls);
-}
-
-function emblemSrc(c) {
-  return c.emblem || RANKS[norm(c.rank)] || '';
-}
-
-function clearFx() {
-  const fx = $('fx');
-  fx.className = 'fx';
-  fx.innerHTML = '';
-}
-
-function playRankUp(c) {
-  const fx = $('fx');
-  const src = emblemSrc(c);
-  const name = c.division ? c.rank + ' ' + c.division : c.rank;
-  fx.className = 'fx show';
-  fx.innerHTML =
-    '<div class="rankup">' +
-      '<div class="rays"></div>' +
-      '<div class="ring"></div><div class="ring r2"></div>' +
-      (src ? '<img class="ru-emblem" src="' + src + '" alt="">' : '') +
-      '<div class="ru-kicker">RANK UP</div>' +
-      '<div class="ru-name">' + name + '</div>' +
-      (c.event && c.event.bonus ? '<div class="ru-bonus">+2 STARS BONUS</div>' : '') +
-    '</div>';
-  const holder = fx.querySelector('.rankup');
-  for (let i = 0; i < 14; i++) {
-    const a = (Math.PI * 2 * i) / 14 + Math.random() * .35;
-    const d = 110 + Math.random() * 150;
-    const sp = document.createElement('div');
-    sp.className = 'spark';
-    sp.textContent = '★';
-    sp.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px');
-    sp.style.setProperty('--dy', Math.round(Math.sin(a) * d * .75) + 'px');
-    sp.style.fontSize = Math.round(13 + Math.random() * 16) + 'px';
-    sp.style.animationDelay = (0.22 + Math.random() * .4) + 's';
-    holder.appendChild(sp);
-  }
-  clearTimeout(fxTimer);
-  fxTimer = setTimeout(clearFx, 2600);
-}
-
-function playToast(text, cls) {
-  const fx = $('fx');
-  fx.className = 'fx show';
-  fx.innerHTML = '<div class="toast ' + (cls || '') + '">' + text + '</div>';
-  clearTimeout(fxTimer);
-  fxTimer = setTimeout(clearFx, 1750);
-}
-
-function handleEvent(c) {
-  const ev = c.event;
-  if (!ev || !ev.id) return;
-  if (lastEventId === null) { lastEventId = ev.id; return; }
-  if (ev.id === lastEventId) return;
-  lastEventId = ev.id;
-  if (ev.kind === 'rankup') playRankUp(c);
-  else if (ev.kind === 'division') playToast('DIVISION UP \u00b7 ' + ev.to);
-  else if (ev.kind === 'double') playToast('DOUBLE STAR +2 \u2605', 'plus');
-  else if (ev.kind === 'protected') playToast('STAR PROTECTED', 'prot');
-}
-
-function render(c) {
-  const src = emblemSrc(c);
-  if (src !== shownEmblem) {
-    shownEmblem = src;
-    const emEl = $('emblem');
-    emEl.innerHTML = '';
-    if (src) {
-      const img = new Image();
-      img.src = src;
-      emEl.appendChild(img);
-    }
-  }
-
-  const rankText = c.division ? c.rank + ' ' + c.division : c.rank;
-  if ($('rank').textContent !== rankText) {
-    $('rank').textContent = rankText;
-    if (prev) pop($('rank'), 'flash');
-  }
-  if ($('stars').textContent !== String(c.stars)) {
-    $('stars').textContent = c.stars;
-    if (prev) { pop($('stars'), 'bump'); pop($('star'), 'pop'); }
-  }
-  const mx = maxStars(c);
-  const maxText = mx ? '/ ' + mx : '';
-  if ($('max').textContent !== maxText) $('max').textContent = maxText;
-  const barPct = mx > 0 ? Math.max(0, Math.min(100, ((Number(c.stars) || 0) / mx) * 100)) : 0;
-  $('barFill').style.width = barPct.toFixed(1) + '%';
-  if ($('win').textContent !== String(c.win)) {
-    $('win').textContent = c.win;
-    if (prev) pop($('win'), 'bump');
-  }
-  if ($('lose').textContent !== String(c.lose)) {
-    $('lose').textContent = c.lose;
-    if (prev) pop($('lose'), 'bump');
-  }
-  const total = Number(c.win) + Number(c.lose);
-  const wr = total > 0 ? ((Number(c.win) / total) * 100).toFixed(1) + '%' : '0%';
-  if ($('wr').textContent !== wr) {
-    $('wr').textContent = wr;
-    if (prev) pop($('wr'), 'bump');
-  }
-  const serverEvent = c.event && c.event.id && lastEventId !== null && c.event.id !== lastEventId;
-  if (prev && localReady && !serverEvent) {
-    const a = ordinal(prev), b = ordinal(c);
-    if (b > a) {
-      if (prev.rank !== c.rank) playRankUp(c);
-      else if (prev.division !== c.division) playToast('DIVISION UP \u00b7 ' + rankText);
-    } else if (a === b && Number(c.stars) - Number(prev.stars) >= 2) {
-      playToast('DOUBLE STAR +2 \u2605', 'plus');
-    }
-  }
-  if (TARGET) renderTarget(c);
-  prev = { ...c };
-  handleEvent(c);
-}
-
-window.setRank = (patch) => render({ ...base, ...patch });
-render(base);
-
-// Hook untuk halaman tes animasi (test.html)
-window.addEventListener('message', (e) => {
-  const d = e.data;
-  if (!d || d.type !== 'anim') return;
-  if (d.kind === 'rankup') {
-    playRankUp({ rank: d.rank || 'Mythical Glory', division: d.division || '', emblem: '', event: { bonus: !!d.bonus } });
-  } else if (d.kind === 'division') {
-    playToast('DIVISION UP \u00b7 ' + (d.to || 'Epic I'));
-  } else if (d.kind === 'double') {
-    playToast('DOUBLE STAR +2 \u2605', 'plus');
-  } else if (d.kind === 'protected') {
-    playToast('STAR PROTECTED', 'prot');
-  } else if (d.kind === 'bump') {
-    pop($('stars'), 'bump'); pop($('star'), 'pop');
-  } else if (d.kind === 'wl') {
-    pop($('win'), 'bump');
-    setTimeout(() => pop($('lose'), 'bump'), 350);
-  }
-});
-
-function targetQuery() {
-  const p = new URLSearchParams(location.search);
-  let id = p.get('id') || p.get('roleId') || '';
-  let server = p.get('server') || p.get('zone') || p.get('zoneId') || '';
-  const paren = id.match(/^(\d+)\s*\((\d+)\)$/);
-  if (paren) { id = paren[1]; server = paren[2]; }
-  else if (id.includes('?server=')) { const parts = id.split('?server='); id = parts[0]; server = parts[1] || server; }
-  id = id.replace(/\D/g, '');
-  server = server.replace(/\D/g, '');
-  return (id && server) ? ('id=' + id + '&server=' + server) : '';
-}
-const targetQ = targetQuery();
-
-async function poll() {
-  try {
-    const r = await fetch('/api/data?' + (targetQ ? targetQ + '&' : '') + '_=' + Date.now(), { cache: 'no-store' });
-    if (r.ok) {
-      const incoming = { ...base, ...(await r.json()) };
-      if (relBase == null) { const p = starPoints(incoming); if (Number.isFinite(p)) relBase = p; }
-      if (prev && prev.rank) {
-        const a = progress(prev), b = progress(incoming);
-        let w = Number(incoming.win) || 0, l = Number(incoming.lose) || 0;
-        const pw = Number(prev.win) || 0, pl = Number(prev.lose) || 0;
-        if (b > a && w <= pw) w = pw + 1;
-        if (b < a && l <= pl) l = pl + 1;
-        if (w < pw) w = pw;
-        if (l < pl) l = pl;
-        incoming.win = w;
-        incoming.lose = l;
-      }
-      render(incoming);
-      localReady = true;
-    }
-  } catch {}
-}
-poll();
-setInterval(poll, 2000);
 </script>
 </body>
 </html>
