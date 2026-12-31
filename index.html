@@ -85,19 +85,23 @@ button{font:inherit;padding:2px 14px;margin-top:4px}
 .pt{position:absolute;bottom:-4px;width:3px;height:3px;background:#e2bcff;box-shadow:0 0 5px #b45cff;pointer-events:none;z-index:1;opacity:.75;animation:up 2.4s linear infinite}
 @keyframes up{to{transform:translateY(-70px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.ov{animation:none}.pt{display:none}}
+.ov{grid-template-columns:340px minmax(0,1fr) 98px}
+.ov .kosong{grid-template-columns:1.2fr 1fr;gap:0;padding:0}
+.ov .kosong .rk+.rk{border-left:2px solid var(--a)}
+.ov .rk .ws{font-size:19px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 const q=new URLSearchParams(location.search),app=document.getElementById('app');
-let d={w:'74',l:'60',v:'2K / match\n5K / 3 match\n15K / 10 match',r:'Role 2K\nHero Meta 5K\nOff-Meta 15K',p:'680',id:'',server:'',u:/\.(vercel\.app|github\.io)$/.test(location.hostname)?location.origin+location.pathname:''};
+let d={w:'74',l:'60',v:'2K / match\n5K / 3 match\n15K / 10 match',r:'Role 2K\nHero Meta 5K\nOff-Meta 15K',p:'590',id:'',server:'',u:/\.(vercel\.app|github\.io)$/.test(location.hostname)?location.origin+location.pathname:''};
 const live=q.has('s');
 if(!live)try{Object.assign(d,JSON.parse(localStorage.getItem('ov5')||'{}'))}catch(e){}
 for(const k of ['w','l','v','r','p'])if(q.has(k))d[k]=q.get(k);
 function el(tag,cls,text,parent){const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e}
 function card(s,parent){
-  const o=el('div','ov s1','',parent);if(!live)o.style.width=(+d.p||680)+'px';
+  const o=el('div','ov s1','',parent);if(!live)o.style.width=(+d.p||590)+'px';
   for(let n=0;n<22;n++){const u=el('u','pt','',o);u.style.left=(n*4.5+Math.random()*3)+'%';u.style.animationDelay=(-Math.random()*2.4)+'s';}
   const tb=el('div','tb','',o);
   for(const [t,k] of [['VIP','v'],['REQ','r']]){const row=el('div','ln','',tb);el('i','',t,row);
@@ -106,8 +110,8 @@ function card(s,parent){
   el('span','',d.rank||(live?'-':'Mythic ★12'),top);
   const h=live?(d.h||''):'wwlwlwwlwllwlwlwwwww';
   el('small','','RANK SEKARANG',top);
-  const grid=el('div','hist','',mid);
-  for(let i=0;i<20;i++)el('b',h[i]||'',h[i]?(h[i]==='w'?'✓':'✕'):'',grid);
+  let ws=0;while(ws<h.length&&h[h.length-1-ws]==='w')ws++;
+  const st=el('div','rk','',mid);el('small','','WIN STREAK',st);el('span','ws',String(ws),st);
   const wl=el('div','skor','',o);
   for(const [n,k,c] of [['WIN','w','win'],['LOSE','l','lose']]){const row=el('div',c,'',wl);el('span','',n,row);el('b','',d[k],row)}
 }
@@ -123,9 +127,9 @@ function track(key,t){
 const api=(i,z)=>fetch('/api/data?'+new URLSearchParams({id:i,server:z}),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject());
 if(live){
   document.body.className='live';
-  const P=Math.min(1200,Math.max(420,+q.get('p')||680));
+  const P=Math.min(1200,Math.max(420,+q.get('p')||590));
   app.style.cssText='position:fixed;left:0;top:0;transform-origin:0 0;width:'+P+'px';
-  const fit=()=>{const k=Math.min(innerWidth/P,innerHeight/app.offsetHeight);app.style.transform='translateX('+(innerWidth-P*k)/2+'px) scale('+k+')'};
+  const fit=()=>{app.style.transform='scale('+innerWidth/P+')'};
   addEventListener('resize',fit);new ResizeObserver(fit).observe(app);
   const id=q.get('id'),sv=q.get('server');
   if(id&&sv){d.w=d.l='-'}
