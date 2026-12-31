@@ -81,7 +81,7 @@ button{font:inherit;padding:2px 14px;margin-top:4px}
 .ov .rk small{font-size:8px;color:#d9b8ff}
 .ov .rk span{font-size:13px}
 .ov{animation:napas 1.4s ease-in-out infinite alternate}
-@keyframes napas{from{border-color:#7422c9;box-shadow:0 0 5px #7a22cc}to{border-color:#e05bff;box-shadow:0 0 16px #c44bff}}
+@keyframes napas{from{border-color:#7422c9;box-shadow:inset 0 0 2px #7a22cc}to{border-color:#e05bff;box-shadow:inset 0 0 7px #c44bff}}
 .pt{position:absolute;bottom:-4px;width:3px;height:3px;background:#e2bcff;box-shadow:0 0 5px #b45cff;pointer-events:none;z-index:1;opacity:.75;animation:up 2.4s linear infinite}
 @keyframes up{to{transform:translateY(-70px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.ov{animation:none}.pt{display:none}}
@@ -125,7 +125,7 @@ if(live){
   document.body.className='live';
   const P=Math.min(1200,Math.max(420,+q.get('p')||680));
   app.style.cssText='position:fixed;left:0;top:0;transform-origin:0 0;width:'+P+'px';
-  const fit=()=>{const k=Math.min(innerWidth/(P+24),innerHeight/(app.offsetHeight+24));app.style.transform='translate('+(innerWidth-P*k)/2+'px,'+12*k+'px) scale('+k+')'};
+  const fit=()=>{const k=Math.min(innerWidth/P,innerHeight/app.offsetHeight);app.style.transform='translateX('+(innerWidth-P*k)/2+'px) scale('+k+')'};
   addEventListener('resize',fit);new ResizeObserver(fit).observe(app);
   const id=q.get('id'),sv=q.get('server');
   if(id&&sv){d.w=d.l='-'}
