@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latar Bawah MLBB</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+i{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-style:normal;color:#fff;font-family:'Chakra Petch','Arial Narrow',sans-serif;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden}
+i b{color:#ffe08a}i small{font-weight:600;color:#d9b8ff}
+
+html,body{margin:0;height:100%;overflow:hidden}
+body{position:relative;background:linear-gradient(#000,#16052e 45%,#3b1670)}
+i{position:absolute;box-sizing:border-box;border:2px solid transparent;background:linear-gradient(#06020e,#1a0838) padding-box,linear-gradient(#b06cff,#4b1d8f) border-box;background-attachment:fixed}
+body:after{content:'';position:absolute;top:0;bottom:0;left:-20%;width:12%;background:linear-gradient(90deg,transparent,#c9a0ff38,transparent);animation:sh 4s infinite}
+@keyframes sh{40%,100%{left:110%}}
+i{animation:napas 1.4s ease-in-out infinite alternate}
+@keyframes napas{from{box-shadow:inset 0 0 2px #7a22cc}to{box-shadow:inset 0 0 10px #c44bff}}
+u{position:absolute;bottom:-4px;width:3px;height:3px;background:#e2bcff;box-shadow:0 0 5px #b45cff;opacity:.7;z-index:1;animation:up 5s linear infinite}
+@keyframes up{to{transform:translateY(-100vh);opacity:0}}
+#jalan{position:absolute;left:0;white-space:nowrap;color:#fff}
+</style>
+</head>
+<body>
+<i style="left:1%;right:1%;top:1%;height:6.8%"><span style="font-size:4.2vw"><b>SUPPORT STREAM INI</b>&nbsp;<span style="color:#fff">/</span>&nbsp;<b>VIP DI PROFILE TIKTOK</b></span></i>
+<i style="left:1%;right:1%;top:8.5%;height:6.8%"><div id="jalan" style="font-size:3.6vw"></div></i>
+<i style="left:1%;width:64.8%;top:16%;height:14.5%"><b style="font-size:3.5vw">REQ LAGU GRATIS</b><span style="font-size:3vw">!PLAY / !REQ [JUDUL - ARTIST]</span></i>
+<i style="left:66.8%;right:1%;top:16%;height:14.5%"><b style="font-size:3.6vw">MABAR GRATIS</b><span style="font-size:3.2vw">ID ROOM</span><span style="font-size:2.8vw;color:#ffa53d">Follow &amp; Love oren</span></i>
+<i style="left:1%;width:48.5%;top:31.5%;bottom:1%"></i>
+<i style="right:1%;width:48.5%;top:31.5%;bottom:1%"></i>
+<script>
+// GANTI DAFTAR VIP DI SINI: 'Nama (sisa match)'
+const VIP=['Contoh A (10)','Contoh B (3)','Contoh C (1)'];
+const j=document.getElementById('jalan'),q=new URLSearchParams(location.search).get('vip');
+j.textContent='LIST VIP: '+(q?q.split(','):VIP).join('  •  ');
+j.textContent+='  \u2022  Jangan lupa follow & tap-tap guys';
+j.animate([{transform:'translateX(100vw)'},{transform:'translateX(-100%)'}],{duration:14000,iterations:Infinity});
+</script>
+<script>
+for(let n=0;n<28;n++){const u=document.createElement('u');u.style.left=(n*3.6+Math.random()*3)+'%';u.style.animationDelay=(-Math.random()*5)+'s';document.body.append(u)}
+</script>
+</body>
+</html>
